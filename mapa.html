@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Selector de Ubicación Agropecuaria</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <style>
+        body, html { margin: 0; padding: 0; height: 100%; width: 100%; overflow: hidden; font-family: sans-serif; }
+        #map { height: 100vh; width: 100vw; background: #ddd; }
+        
+        #ui-overlay {
+            position: absolute;
+            top: 15px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .floating-card {
+            background: white;
+            padding: 15px 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+            font-weight: bold;
+            text-align: center;
+        }
+
+        .btn-confirm {
+            background: #10b981;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 800;
+            text-transform: uppercase;
+            box-shadow: 0 4px 10px rgba(16,185,129,0.4);
+            display: none; /* Se muestra al seleccionar */
+        }
+
+        .btn-back {
+            background: #64748b;
+            color: white;
+            text-decoration: none;
+            padding: 8px 15px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="ui-overlay">
+        <a href="/" class="btn-back">⬅ Volver sin cambios</a>
+        <div class="floating-card" id="coords-display">Haz click para marcar tu terreno</div>
+    <button class="btn-confirm" id="confirm-btn" onclick="confirmarUbicacion()">Confirmar Ubicación ✅</button>
+</div>
+
+    <div id="map"></div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>
+        var map = L.map('map').setView([4.5709, -74.2973], 6); 
+        var currentLat, currentLng;
+
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            maxZoom: 19,
+            attribution: '&copy; OpenStreetMap'
+        }).addTo(map);
+
+        var marker;
+
+        map.on('click', function(e) {
+            currentLat = e.latlng.lat.toFixed(6);
+            currentLng = e.latlng.lng.toFixed(6);
+
+            document.getElementById('coords-display').innerHTML = `Lat: ${currentLat} | Lng: ${currentLng}`;
+            document.getElementById('confirm-btn').style.display = 'block';
+
+            if (marker) {
+                marker.setLatLng(e.latlng);
+            } else {
+                marker = L.marker(e.latlng).addTo(map);
+            }
+        });
+
+        function confirmarUbicacion() {
+            if(currentLat && currentLng) {
+                localStorage.setItem('lastLat', currentLat);
+                localStorage.setItem('lastLng', currentLng);
+                window.location.href = '/';
+            }
+        }
+    </script>
+</body>
+</html>
